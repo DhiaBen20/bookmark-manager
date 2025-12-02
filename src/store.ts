@@ -93,6 +93,7 @@ export const useBookmarks = create<{
 
                 if (bookmark) {
                     bookmark.archived = true;
+                    bookmark.pinned = false;
                     bookmark.updatedAt = new Date();
                 }
             }),

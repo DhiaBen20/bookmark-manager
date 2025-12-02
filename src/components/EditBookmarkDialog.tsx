@@ -8,22 +8,19 @@ import {
 } from "@/components/ui/dialog";
 
 import { useBookmarks, type Bookmark } from "@/store";
-import type { Dispatch, SetStateAction } from "react";
 import BookmarkForm from "./BookmarkForm";
+import { useBookmarksContext } from "./BookmarkCard";
 
 export default function EditBookmarkDialog({
-    isOpen,
-    setIsOpen,
     bookmark,
 }: {
-    isOpen: boolean;
-    setIsOpen: Dispatch<SetStateAction<boolean>>;
     bookmark: Bookmark;
 }) {
     const editBookmark = useBookmarks((s) => s.editBookmark);
+    const { isEditDialogOpen, setIsEditDialogOpen } = useBookmarksContext();
 
     return (
-        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
             <DialogPortal>
                 <DialogContent>
                     <DialogHeader>
@@ -42,9 +39,9 @@ export default function EditBookmarkDialog({
                         onSubmit={(data) => {
                             editBookmark(bookmark.id, data);
 
-                            setIsOpen(false);
+                            setIsEditDialogOpen(false);
                         }}
-                        onCancel={() => setIsOpen(false)}
+                        onCancel={() => setIsEditDialogOpen(false)}
                     />
                 </DialogContent>
             </DialogPortal>

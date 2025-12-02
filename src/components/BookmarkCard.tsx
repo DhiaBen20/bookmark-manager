@@ -2,41 +2,80 @@ import { formatDate } from "@/lib/utils";
 import type { Bookmark } from "@/store";
 import clsx from "clsx";
 import { Calendar, Clock, Eye, Pin } from "lucide-react";
-import { useState } from "react";
+import {
+    createContext,
+    use,
+    useState,
+    type Dispatch,
+    type SetStateAction,
+} from "react";
+import ArchiveBookmarkDialog from "./ArchiveBookmarkDialog";
 import BookmarkDropdownMenu from "./BookmarkDropdownMenu";
+import DeleteBookmarkDialog from "./DeleteBookmarkDialog";
 import EditBookmarkDialog from "./EditBookmarkDialog";
 import { Badge } from "./ui/badge";
+import UnarchiveBookmarkDialog from "./UnarchiveBookmarkDialog";
+
+const BookmarkContext = createContext<null | {
+    isPinned: boolean;
+    isArchived: boolean;
+    isEditDialogOpen: boolean;
+    setIsEditDialogOpen: Dispatch<SetStateAction<boolean>>;
+    isDeleteDialogOpen: boolean;
+    setIsDeleteDialogOpen: Dispatch<SetStateAction<boolean>>;
+    isArchiveDialogOpen: boolean;
+    setIsArchiveDialogOpen: Dispatch<SetStateAction<boolean>>;
+    isUnarchiveDialogOpen: boolean;
+    setIsUnarchiveDialogOpen: Dispatch<SetStateAction<boolean>>;
+    bookmark: Bookmark;
+}>(null);
+
+export function useBookmarksContext() {
+    const context = use(BookmarkContext);
+
+    if (!context) {
+        throw new Error(
+            "useBookmarksContext must be used within a BookmarkContext.Provider",
+        );
+    }
+
+    return context;
+}
 
 export default function BookmarkCard({ bookmark }: { bookmark: Bookmark }) {
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+    const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
+    const [isUnarchiveDialogOpen, setIsUnarchiveDialogOpen] = useState(false);
 
     return (
-        <>
+        <BookmarkContext
+            value={{
+                bookmark,
+                isPinned: bookmark.pinned,
+                isArchived: bookmark.archived,
+                isEditDialogOpen,
+                setIsEditDialogOpen,
+                isDeleteDialogOpen,
+                setIsDeleteDialogOpen,
+                isArchiveDialogOpen,
+                setIsArchiveDialogOpen,
+                isUnarchiveDialogOpen,
+                setIsUnarchiveDialogOpen,
+            }}
+        >
             <div className="flex flex-col gap-4 rounded-xl bg-white p-4 shadow">
-                <CardHeader
-                    archived={false}
-                    pinned={false}
-                    title={bookmark.title}
-                    url={bookmark.url}
-                    setIsEditDialogOpen={setIsEditDialogOpen}
-                />
+                <CardHeader />
                 <Devider />
-                <CardBody description={bookmark.description} />
+                <CardBody />
                 <Devider extendsFullWidth />
-                <CardFooter
-                    createdAt={bookmark.createdAt}
-                    updatedAt={bookmark.updatedAt}
-                    visits={bookmark.visits}
-                    archived={bookmark.archived}
-                    pinned={bookmark.pinned}
-                />
+                <CardFooter />
             </div>
-            <EditBookmarkDialog
-                isOpen={isEditDialogOpen}
-                setIsOpen={setIsEditDialogOpen}
-                bookmark={bookmark}
-            />
-        </>
+            <EditBookmarkDialog bookmark={bookmark} />
+            <DeleteBookmarkDialog />
+            <ArchiveBookmarkDialog />
+            <UnarchiveBookmarkDialog />
+        </BookmarkContext>
     );
 }
 
@@ -50,46 +89,34 @@ function Devider({ extendsFullWidth = false }: { extendsFullWidth?: boolean }) {
     );
 }
 
-function CardHeader({
-    pinned,
-    archived,
-    title,
-    url,
-    setIsEditDialogOpen,
-}: {
-    pinned: boolean;
-    archived: boolean;
-    title: string;
-    url: string;
-    setIsEditDialogOpen: (isOpen: boolean) => void;
-}) {
+function CardHeader() {
+    const { bookmark } = useBookmarksContext();
+
     return (
         <div className="items-sart flex gap-3">
             <div className="size-10 overflow-hidden rounded-md">
                 <img
-                    src={`https://www.google.com/s2/favicons?domain=${url}&sz=64`}
+                    src={`https://www.google.com/s2/favicons?domain=${bookmark.url}&sz=64`}
                     alt=""
                     className="object-fit size-full"
                 />
             </div>
 
             <div className="flex flex-1 flex-col justify-between">
-                <h2 className="text-md font-medium">{title}</h2>
-                <p className="text-sm text-gray-500">{url}</p>
+                <h2 className="text-md font-medium">{bookmark.title}</h2>
+                <p className="text-sm text-gray-500">{bookmark.url}</p>
             </div>
 
-            <BookmarkDropdownMenu
-                setIsEditDialogOpen={setIsEditDialogOpen}
-                pinned={pinned}
-                archived={archived}
-            />
+            <BookmarkDropdownMenu />
         </div>
     );
 }
-function CardBody({ description }: { description: string }) {
+function CardBody() {
+    const { bookmark } = useBookmarksContext();
+
     return (
         <div className="flex-1 space-y-4">
-            <p className="text-sm text-gray-600">{description} </p>
+            <p className="text-sm text-gray-600">{bookmark.description} </p>
             <div className="flex flex-wrap gap-2">
                 <Badge variant="secondary">Css</Badge>
                 <Badge variant="secondary">Practice</Badge>
@@ -98,40 +125,34 @@ function CardBody({ description }: { description: string }) {
         </div>
     );
 }
-function CardFooter({
-    createdAt,
-    updatedAt,
-    visits,
-    pinned,
-    archived,
-}: {
-    createdAt: Date;
-    updatedAt: Date;
-    visits: number;
-    pinned: boolean;
-    archived: boolean;
-}) {
+function CardFooter() {
+    const { bookmark } = useBookmarksContext();
+
     return (
         <div className="flex items-center justify-between">
             <div className="space-x-4">
                 <div className="inline-flex items-center gap-1">
                     <Eye className="size-4" />
-                    <span className="text-xs">{visits}</span>
+                    <span className="text-xs">{bookmark.visits}</span>
                 </div>
                 <div className="inline-flex items-center gap-1">
                     <Clock className="size-4" />
-                    <span className="text-xs">{formatDate(createdAt)}</span>
+                    <span className="text-xs">
+                        {formatDate(bookmark.createdAt)}
+                    </span>
                 </div>
                 <div className="inline-flex items-center gap-1">
                     <Calendar className="size-4" />
-                    <span className="text-xs">{formatDate(updatedAt)}</span>
+                    <span className="text-xs">
+                        {formatDate(bookmark.updatedAt)}
+                    </span>
                 </div>
             </div>
 
             <span className="text-sm">
-                {archived ? (
+                {bookmark.archived ? (
                     <Badge variant="secondary">Archived</Badge>
-                ) : pinned ? (
+                ) : bookmark.pinned ? (
                     <Pin className="size-5" />
                 ) : null}
             </span>

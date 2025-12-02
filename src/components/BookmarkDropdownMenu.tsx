@@ -17,16 +17,22 @@ import {
     DropdownMenuPortal,
     DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
+import { useBookmarksContext } from "./BookmarkCard";
+import { useBookmarks } from "@/store";
 
-export default function BookmarkDropdownMenu({
-    archived,
-    pinned,
-    setIsEditDialogOpen,
-}: {
-    archived: boolean;
-    pinned: boolean;
-    setIsEditDialogOpen: (isOpen: boolean) => void;
-}) {
+export default function BookmarkDropdownMenu() {
+    const {
+        bookmark,
+        setIsEditDialogOpen,
+        setIsDeleteDialogOpen,
+        setIsArchiveDialogOpen,
+        setIsUnarchiveDialogOpen,
+    } = useBookmarksContext();
+
+    const { archived: isArchived, pinned: isPinned } = bookmark;
+
+    const incrementVisits = useBookmarks((s) => s.incrementVisits);
+
     return (
         <>
             <DropdownMenu>
@@ -38,21 +44,33 @@ export default function BookmarkDropdownMenu({
 
                 <DropdownMenuPortal>
                     <DropdownMenuContent align="end" className="w-48">
-                        <DropdownMenuItem>
+                        <DropdownMenuItem
+                            onClick={() => {
+                                incrementVisits(bookmark.id);
+                                window.open(bookmark.url, "_blank");
+                            }}
+                        >
                             <SquareArrowOutUpRight className="size-4" />
                             Visit
                         </DropdownMenuItem>
-                        <DropdownMenuItem>
+                        <DropdownMenuItem
+                            onClick={() => {
+                                navigator.clipboard
+                                    .writeText(bookmark.url)
+                                    .then(console.log)
+                                    .catch(console.error);
+                            }}
+                        >
                             <Copy className="size-4" />
                             Copy URL
                         </DropdownMenuItem>
-                        {!pinned && (
+                        {!isArchived && !isPinned && (
                             <DropdownMenuItem>
                                 <Pin className="size-4" />
                                 Pin
                             </DropdownMenuItem>
                         )}
-                        {pinned && (
+                        {!isArchived && isPinned && (
                             <DropdownMenuItem>
                                 <PinOff className="size-4" />
                                 Unpin
@@ -64,20 +82,26 @@ export default function BookmarkDropdownMenu({
                             <Edit className="size-4" />
                             Edit
                         </DropdownMenuItem>
-                        {archived && (
-                            <DropdownMenuItem>
+                        {isArchived && (
+                            <DropdownMenuItem
+                                onClick={() => setIsUnarchiveDialogOpen(true)}
+                            >
                                 <RotateCcw className="size-4" />
                                 Unarchive
                             </DropdownMenuItem>
                         )}
-                        {!archived && (
-                            <DropdownMenuItem>
+                        {!isArchived && (
+                            <DropdownMenuItem
+                                onClick={() => setIsArchiveDialogOpen(true)}
+                            >
                                 <Archive className="size-4" />
                                 Archive
                             </DropdownMenuItem>
                         )}
-                        {archived && (
-                            <DropdownMenuItem>
+                        {isArchived && (
+                            <DropdownMenuItem
+                                onClick={() => setIsDeleteDialogOpen(true)}
+                            >
                                 <Trash2 className="size-4" />
                                 Delete Permanently
                             </DropdownMenuItem>
