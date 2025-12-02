@@ -2,12 +2,13 @@ import { Search } from "lucide-react";
 import BookmarkCard from "./components/BookmarkCard";
 
 import { useBookmarks } from "@/store";
+import { Toaster } from "react-hot-toast";
+import CreateBookmarkDialog from "./components/CreateBookmarkDialog";
 import {
     InputGroup,
     InputGroupAddon,
     InputGroupInput,
 } from "./components/ui/input-group";
-import CreateBookmarkDialog from "./components/CreateBookmarkDialog";
 
 export default function App() {
     const bookmarks = useBookmarks((s) => s.bookmarks);
@@ -35,6 +36,7 @@ export default function App() {
                     ))}
                 </div>
             </div>
+            <Toaster position="bottom-right" />
         </div>
     );
 }

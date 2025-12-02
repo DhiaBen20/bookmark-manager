@@ -19,6 +19,7 @@ import {
 } from "./ui/dropdown-menu";
 import { useBookmarksContext } from "./BookmarkCard";
 import { useBookmarks } from "@/store";
+import toast from "react-hot-toast";
 
 export default function BookmarkDropdownMenu() {
     const {
@@ -32,6 +33,8 @@ export default function BookmarkDropdownMenu() {
     const { archived: isArchived, pinned: isPinned } = bookmark;
 
     const incrementVisits = useBookmarks((s) => s.incrementVisits);
+    const pinBookmark = useBookmarks((s) => s.pinBookmark);
+    const unpinBookmark = useBookmarks((s) => s.unpinBookmark);
 
     return (
         <>
@@ -44,34 +47,22 @@ export default function BookmarkDropdownMenu() {
 
                 <DropdownMenuPortal>
                     <DropdownMenuContent align="end" className="w-48">
-                        <DropdownMenuItem
-                            onClick={() => {
-                                incrementVisits(bookmark.id);
-                                window.open(bookmark.url, "_blank");
-                            }}
-                        >
+                        <DropdownMenuItem onClick={handleVisitClick}>
                             <SquareArrowOutUpRight className="size-4" />
                             Visit
                         </DropdownMenuItem>
-                        <DropdownMenuItem
-                            onClick={() => {
-                                navigator.clipboard
-                                    .writeText(bookmark.url)
-                                    .then(console.log)
-                                    .catch(console.error);
-                            }}
-                        >
+                        <DropdownMenuItem onClick={handleCopyURL}>
                             <Copy className="size-4" />
                             Copy URL
                         </DropdownMenuItem>
                         {!isArchived && !isPinned && (
-                            <DropdownMenuItem>
+                            <DropdownMenuItem onClick={handlePin}>
                                 <Pin className="size-4" />
                                 Pin
                             </DropdownMenuItem>
                         )}
                         {!isArchived && isPinned && (
-                            <DropdownMenuItem>
+                            <DropdownMenuItem onClick={handleUnpin}>
                                 <PinOff className="size-4" />
                                 Unpin
                             </DropdownMenuItem>
@@ -111,4 +102,28 @@ export default function BookmarkDropdownMenu() {
             </DropdownMenu>
         </>
     );
+
+    // vs code by default extracted this functions here after the return statement
+    // this is a valid javascript, hence i will keep them here
+    function handleUnpin() {
+        unpinBookmark(bookmark.id);
+        toast.success("Bookmark unpinned");
+    }
+
+    function handlePin() {
+        pinBookmark(bookmark.id);
+        toast.success("Bookmark pinned");
+    }
+
+    function handleCopyURL() {
+        navigator.clipboard
+            .writeText(bookmark.url)
+            .then(() => toast.success("URL copied to clipboard"))
+            .catch(() => toast.error("Failed to copy URL"));
+    }
+
+    function handleVisitClick() {
+        incrementVisits(bookmark.id);
+        window.open(bookmark.url, "_blank");
+    }
 }
