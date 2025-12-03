@@ -32,7 +32,11 @@ export default function App() {
                 <h1 className="text-xl font-semibold">All Bookmarks</h1>
                 <div className="mt-8 grid grid-cols-3 gap-8">
                     {bookmarks.map((bookmark) => (
-                        <BookmarkCard key={bookmark.id} bookmark={bookmark} />
+                        <BookmarkCard
+                            key={bookmark.id}
+                            bookmark={bookmark}
+                            isArchived
+                        />
                     ))}
                 </div>
             </div>

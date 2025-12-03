@@ -17,7 +17,6 @@ import { Badge } from "./ui/badge";
 import UnarchiveBookmarkDialog from "./UnarchiveBookmarkDialog";
 
 const BookmarkContext = createContext<null | {
-    isPinned: boolean;
     isArchived: boolean;
     isEditDialogOpen: boolean;
     setIsEditDialogOpen: Dispatch<SetStateAction<boolean>>;
@@ -42,7 +41,13 @@ export function useBookmarksContext() {
     return context;
 }
 
-export default function BookmarkCard({ bookmark }: { bookmark: Bookmark }) {
+export default function BookmarkCard({
+    bookmark,
+    isArchived = false,
+}: {
+    bookmark: Bookmark;
+    isArchived?: boolean;
+}) {
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [isArchiveDialogOpen, setIsArchiveDialogOpen] = useState(false);
@@ -51,9 +56,8 @@ export default function BookmarkCard({ bookmark }: { bookmark: Bookmark }) {
     return (
         <BookmarkContext
             value={{
+                isArchived,
                 bookmark,
-                isPinned: bookmark.pinned,
-                isArchived: bookmark.archived,
                 isEditDialogOpen,
                 setIsEditDialogOpen,
                 isDeleteDialogOpen,
@@ -118,15 +122,17 @@ function CardBody() {
         <div className="flex-1 space-y-4">
             <p className="text-sm text-gray-600">{bookmark.description} </p>
             <div className="flex flex-wrap gap-2">
-                <Badge variant="secondary">Css</Badge>
-                <Badge variant="secondary">Practice</Badge>
-                <Badge variant="secondary">Layout</Badge>
+                {bookmark.tags.map((t) => (
+                    <Badge variant="secondary" className="capitalize" key={t}>
+                        {t.toLowerCase()}
+                    </Badge>
+                ))}
             </div>
         </div>
     );
 }
 function CardFooter() {
-    const { bookmark } = useBookmarksContext();
+    const { bookmark, isArchived } = useBookmarksContext();
 
     return (
         <div className="flex items-center justify-between">
@@ -144,13 +150,13 @@ function CardFooter() {
                 <div className="inline-flex items-center gap-1">
                     <Calendar className="size-4" />
                     <span className="text-xs">
-                        {formatDate(bookmark.updatedAt)}
+                        {formatDate(bookmark.visitedAt)}
                     </span>
                 </div>
             </div>
 
             <span className="text-sm">
-                {bookmark.archived ? (
+                {isArchived ? (
                     <Badge variant="secondary">Archived</Badge>
                 ) : bookmark.pinned ? (
                     <Pin className="size-5" />

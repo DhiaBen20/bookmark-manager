@@ -35,6 +35,7 @@ export default function EditBookmarkDialog({
                             title: bookmark.title,
                             url: bookmark.url,
                             description: bookmark.description,
+                            tags: bookmark.tags.join(", "),
                         }}
                         onSubmit={(data) => {
                             editBookmark(bookmark.id, data);

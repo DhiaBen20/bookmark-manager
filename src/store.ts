@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
+import type { BookmarkFormInputs } from "./components/BookmarkForm";
 
 export interface Bookmark {
     id: string;
@@ -8,34 +9,36 @@ export interface Bookmark {
     description: string;
     visits: number;
     pinned: boolean;
-    archived: boolean;
+    tags: string[];
     createdAt: Date;
-    updatedAt: Date;
+    visitedAt: Date;
 }
 
-function newBookmark(
-    payload: Pick<Bookmark, "title" | "url" | "description">,
-): Bookmark {
+function transformTagsToArray(tags: string) {
+    return tags
+        .toLowerCase()
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean);
+}
+
+function newBookmark(payload: BookmarkFormInputs): Bookmark {
     return {
         ...payload,
+        tags: transformTagsToArray(payload.tags),
         id: crypto.randomUUID(),
         visits: 0,
         pinned: false,
-        archived: false,
         createdAt: new Date(),
-        updatedAt: new Date(),
+        visitedAt: new Date(),
     };
 }
 
 export const useBookmarks = create<{
     bookmarks: Bookmark[];
-    addBookmark: (
-        payload: Pick<Bookmark, "title" | "url" | "description">,
-    ) => void;
-    editBookmark: (
-        id: string,
-        payload: Pick<Bookmark, "title" | "url" | "description">,
-    ) => void;
+    archived: Bookmark[];
+    addBookmark: (payload: BookmarkFormInputs) => void;
+    editBookmark: (id: string, payload: BookmarkFormInputs) => void;
     pinBookmark: (id: string) => void;
     unpinBookmark: (id: string) => void;
     archiveBookmark: (id: string) => void;
@@ -45,6 +48,7 @@ export const useBookmarks = create<{
 }>()(
     immer((set) => ({
         bookmarks: [],
+        archived: [],
         addBookmark: (payload) =>
             set((state) => {
                 state.bookmarks.push(newBookmark(payload));
@@ -60,7 +64,8 @@ export const useBookmarks = create<{
                     bookmark.title = payload.title;
                     bookmark.url = payload.url;
                     bookmark.description = payload.description;
-                    bookmark.updatedAt = new Date();
+                    bookmark.tags = transformTagsToArray(payload.tags);
+                    bookmark.visitedAt = new Date();
                 }
             }),
         pinBookmark: (id) =>
@@ -71,7 +76,6 @@ export const useBookmarks = create<{
 
                 if (bookmark) {
                     bookmark.pinned = true;
-                    bookmark.updatedAt = new Date();
                 }
             }),
         unpinBookmark: (id) =>
@@ -82,30 +86,30 @@ export const useBookmarks = create<{
 
                 if (bookmark) {
                     bookmark.pinned = false;
-                    bookmark.updatedAt = new Date();
                 }
             }),
         archiveBookmark: (id) =>
             set((state) => {
-                const bookmark = state.bookmarks.find(
+                const index = state.bookmarks.findIndex(
                     (b: Bookmark) => b.id === id,
                 );
 
-                if (bookmark) {
-                    bookmark.archived = true;
+                if (index != -1) {
+                    const bookmark = state.bookmarks[index];
                     bookmark.pinned = false;
-                    bookmark.updatedAt = new Date();
+                    state.bookmarks.splice(index, 1);
+                    state.archived.push(bookmark);
                 }
             }),
         unarchiveBookmark: (id) =>
             set((state) => {
-                const bookmark = state.bookmarks.find(
+                const index = state.archived.findIndex(
                     (b: Bookmark) => b.id === id,
                 );
 
-                if (bookmark) {
-                    bookmark.archived = false;
-                    bookmark.updatedAt = new Date();
+                if (index != -1) {
+                    state.bookmarks.push(state.archived[index]);
+                    state.archived.splice(index, 1);
                 }
             }),
         deleteBookmark: (id) =>
@@ -123,6 +127,7 @@ export const useBookmarks = create<{
 
                 if (bookmark) {
                     bookmark.visits++;
+                    bookmark.visitedAt = new Date();
                 }
             }),
     })),

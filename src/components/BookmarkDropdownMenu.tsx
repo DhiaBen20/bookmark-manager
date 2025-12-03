@@ -24,13 +24,14 @@ import toast from "react-hot-toast";
 export default function BookmarkDropdownMenu() {
     const {
         bookmark,
+        isArchived,
         setIsEditDialogOpen,
         setIsDeleteDialogOpen,
         setIsArchiveDialogOpen,
         setIsUnarchiveDialogOpen,
     } = useBookmarksContext();
 
-    const { archived: isArchived, pinned: isPinned } = bookmark;
+    const { pinned: isPinned } = bookmark;
 
     const incrementVisits = useBookmarks((s) => s.incrementVisits);
     const pinBookmark = useBookmarks((s) => s.pinBookmark);
@@ -67,12 +68,14 @@ export default function BookmarkDropdownMenu() {
                                 Unpin
                             </DropdownMenuItem>
                         )}
-                        <DropdownMenuItem
-                            onClick={() => setIsEditDialogOpen(true)}
-                        >
-                            <Edit className="size-4" />
-                            Edit
-                        </DropdownMenuItem>
+                        {!isArchived && (
+                            <DropdownMenuItem
+                                onClick={() => setIsEditDialogOpen(true)}
+                            >
+                                <Edit className="size-4" />
+                                Edit
+                            </DropdownMenuItem>
+                        )}
                         {isArchived && (
                             <DropdownMenuItem
                                 onClick={() => setIsUnarchiveDialogOpen(true)}
