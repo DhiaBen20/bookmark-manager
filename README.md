@@ -1,73 +1,64 @@
-# React + TypeScript + Vite
+# Bookmark Manager
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A modern, feature-rich bookmark manager built with React and Vite.
 
-Currently, two official plugins are available:
+## Table of Contents
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- [Features](#features)
+- [Tools Used](#tools-used)
+- [Screenshots](#screenshots)
 
-## React Compiler
+## Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Create, Read, Update, Delete (CRUD)**: Easily manage your bookmarks.
+- **Organization**:
+  - **Pin** important bookmarks to the top.
+  - **Archive** bookmarks you don't need immediately but want to keep.
+  - **Tags**: Organize bookmarks with custom tags.
+- **Sorting**: Sort bookmarks by:
+  - Recently Created
+  - Recently Visited
+  - Mostly Visited
+- **Visit Tracking**: Automatically tracks the number of visits and last visited time.
+- **Theming**: Support for Light, Dark, and System themes.
+- **Responsive Design**: Works great on desktop and mobile.
 
-## Expanding the ESLint configuration
+## Tools Used
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+This project was built using the following technologies:
 
-```js
-export default defineConfig([
-    globalIgnores(["dist"]),
-    {
-        files: ["**/*.{ts,tsx}"],
-        extends: [
-            // Other configs...
+- **[React 19](https://react.dev/)**: The library for web and native user interfaces.
+- **[Vite](https://vitejs.dev/)**: Next Generation Frontend Tooling.
+- **[TypeScript](https://www.typescriptlang.org/)**: JavaScript with syntax for types.
+- **[Tailwind CSS](https://tailwindcss.com/)**: A utility-first CSS framework.
+- **[Radix UI](https://www.radix-ui.com/)**: Unstyled, accessible components for building high-quality design systems.
+- **[Lucide React](https://lucide.dev/)**: Beautiful & consistent icons.
+- **[Zustand](https://github.com/pmndrs/zustand)**: A small, fast and scalable bearbones state-management solution.
+- **[Immer](https://immerjs.github.io/immer/)**: Create the next immutable state by mutating the current one.
+- **[React Hook Form](https://react-hook-form.com/)**: Performant, flexible and extensible forms with easy-to-use validation.
+- **[Wouter](https://github.com/molefrog/wouter)**: A minimalist-friendly routing for React.
+- **[React Hot Toast](https://react-hot-toast.com/)**: Smoking hot React notifications.
 
-            // Remove tseslint.configs.recommended and replace with this
-            tseslint.configs.recommendedTypeChecked,
-            // Alternatively, use this for stricter rules
-            tseslint.configs.strictTypeChecked,
-            // Optionally, add this for stylistic rules
-            tseslint.configs.stylisticTypeChecked,
+## Screenshots
 
-            // Other configs...
-        ],
-        languageOptions: {
-            parserOptions: {
-                project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-                tsconfigRootDir: import.meta.dirname,
-            },
-            // other options...
-        },
-    },
-]);
-```
+### Light Mode
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+**Desktop**
+![Light Mode Desktop](./screenshots/lightDesktop.png)
 
-```js
-// eslint.config.js
-import reactX from "eslint-plugin-react-x";
-import reactDom from "eslint-plugin-react-dom";
+**Mobile**
+![Light Mode Mobile](./screenshots/lightMobile.png)
 
-export default defineConfig([
-    globalIgnores(["dist"]),
-    {
-        files: ["**/*.{ts,tsx}"],
-        extends: [
-            // Other configs...
-            // Enable lint rules for React
-            reactX.configs["recommended-typescript"],
-            // Enable lint rules for React DOM
-            reactDom.configs.recommended,
-        ],
-        languageOptions: {
-            parserOptions: {
-                project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-                tsconfigRootDir: import.meta.dirname,
-            },
-            // other options...
-        },
-    },
-]);
-```
+**Sidebar**
+![Light Mode Sidebar](./screenshots/lightSidebar.png)
+
+### Dark Mode
+
+**Desktop**
+![Dark Mode Desktop](./screenshots/darkDesktop.png)
+
+**Mobile**
+![Dark Mode Mobile](./screenshots/darkMobile.png)
+
+**Sidebar**
+![Dark Mode Sidebar](./screenshots/darkSidebar.png)
