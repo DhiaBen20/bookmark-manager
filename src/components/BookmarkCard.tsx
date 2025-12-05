@@ -72,7 +72,7 @@ export default function BookmarkCard({
                 setIsUnarchiveDialogOpen,
             }}
         >
-            <div className="flex flex-col gap-4 rounded-xl bg-white p-4 shadow">
+            <div className="flex flex-col gap-4 rounded-xl bg-white p-4 shadow dark:bg-neutral-800">
                 <CardHeader />
                 <Devider />
                 <CardBody />
@@ -90,9 +90,12 @@ export default function BookmarkCard({
 function Devider({ extendsFullWidth = false }: { extendsFullWidth?: boolean }) {
     return (
         <div
-            className={clsx("border-px border-t border-gray-200", {
-                "-mx-4": extendsFullWidth,
-            })}
+            className={clsx(
+                "border-px border-t border-gray-200 dark:border-neutral-700",
+                {
+                    "-mx-4": extendsFullWidth,
+                },
+            )}
         />
     );
 }
@@ -112,7 +115,7 @@ function CardHeader() {
 
             <div className="inline-flex flex-col justify-between">
                 <h2 className="text-md font-medium">{bookmark.title}</h2>
-                <p className="line-clamp-1 text-sm text-gray-500">
+                <p className="line-clamp-1 text-sm text-gray-500 dark:text-neutral-400">
                     {bookmark.url}
                 </p>
             </div>
@@ -126,7 +129,9 @@ function CardBody() {
 
     return (
         <div className="flex-1 space-y-4">
-            <p className="text-sm text-gray-600">{bookmark.description} </p>
+            <p className="text-sm text-gray-600 dark:text-neutral-400">
+                {bookmark.description}{" "}
+            </p>
             <div className="flex flex-wrap gap-2">
                 {bookmark.tags.map((t) => (
                     <Badge variant="secondary" className="capitalize" key={t}>

@@ -120,7 +120,7 @@ export default function AppSidebar({
                     <TagsList tags={tags} />
                 </SidebarContent>
             </Sidebar>
-            <div className="w-full bg-gray-100">
+            <div className="w-full bg-gray-100 dark:bg-neutral-900">
                 <Header />
                 <main className="mx-auto max-w-6xl px-6">{children}</main>
                 <Toaster position="bottom-right" />

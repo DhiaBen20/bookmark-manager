@@ -24,7 +24,7 @@ export default function Archived() {
                     </h1>
                     <SortSelect />
                 </div>
-                <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
                     {sortBookmarks(
                         filterBookmarks(bookmarks, params),
                         sortBy,

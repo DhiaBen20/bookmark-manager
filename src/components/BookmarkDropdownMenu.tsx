@@ -40,7 +40,11 @@ export default function BookmarkDropdownMenu() {
         <>
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="icon-sm" className="shrink-0">
+                    <Button
+                        variant="outline"
+                        size="icon-sm"
+                        className="shrink-0"
+                    >
                         <EllipsisVertical className="size-4" />
                     </Button>
                 </DropdownMenuTrigger>

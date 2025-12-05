@@ -10,7 +10,7 @@ export interface Bookmark {
     visits: number;
     tags: string[];
     createdAt: Date;
-    visitedAt: Date;
+    visitedAt: Date; // this is incorrect. when bookmark is created for the first time this should be null
 }
 
 function transformTagsToArray(tags: string) {
@@ -34,11 +34,16 @@ function newBookmark(payload: BookmarkFormInputs): Bookmark {
 
 export type SortBy = "recently_created" | "recently_visited" | "mostly_visited";
 
+export type Theme = "system" | "light" | "dark";
+
 export const useBookmarks = create<{
+    theme: Theme;
     bookmarks: Bookmark[];
     pinnedBookmarks: Bookmark[];
     archived: Bookmark[];
     sortBy: SortBy;
+    setTheme: (v: Theme) => void;
+    toggleTheme: () => void;
     setSortBy: (v: SortBy) => void;
     addBookmark: (payload: BookmarkFormInputs) => void;
     editBookmark: (id: string, payload: BookmarkFormInputs) => void;
@@ -50,6 +55,11 @@ export const useBookmarks = create<{
     incrementVisits: (id: string) => void;
 }>()(
     immer((set) => ({
+        theme: "system",
+        setTheme: (v: Theme) =>
+            set((state) => {
+                state.theme = v;
+            }),
         bookmarks: [],
         archived: [],
         pinnedBookmarks: [],
@@ -57,6 +67,10 @@ export const useBookmarks = create<{
         setSortBy: (s) =>
             set((state) => {
                 state.sortBy = s;
+            }),
+        toggleTheme: () =>
+            set((state) => {
+                state.theme = state.theme === "dark" ? "light" : "dark";
             }),
         addBookmark: (payload) =>
             set((state) => {

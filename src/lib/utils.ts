@@ -97,7 +97,5 @@ const compareFns: Record<SortBy, (a: Bookmark, b: Bookmark) => number> = {
 };
 
 export function sortBookmarks(bookmarks: Bookmark[], sortBy: SortBy) {
-    console.log(sortBy);
-
     return bookmarks.sort(compareFns[sortBy]);
 }
