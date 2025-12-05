@@ -1,15 +1,18 @@
 import { Menu, Search } from "lucide-react";
+import { useSearchParams } from "wouter";
+import CreateBookmarkDialog from "../CreateBookmarkDialog";
 import { Button } from "../ui/button";
-import { useSidebar } from "../ui/sidebar";
 import {
     InputGroup,
     InputGroupAddon,
     InputGroupInput,
 } from "../ui/input-group";
-import CreateBookmarkDialog from "../CreateBookmarkDialog";
+import { useSidebar } from "../ui/sidebar";
 
 export function Header() {
     const { toggleSidebar } = useSidebar();
+
+    const [search, setSearch] = useSearchParams();
 
     return (
         <header className="border-sidebar-border border-b bg-white">
@@ -26,7 +29,17 @@ export function Header() {
                         <InputGroupAddon>
                             <Search />
                         </InputGroupAddon>
-                        <InputGroupInput placeholder="Search by title…" />
+                        <InputGroupInput
+                            placeholder="Search by title…"
+                            value={search.get("query") ?? ""}
+                            onChange={(e) =>
+                                setSearch((prev) => {
+                                    prev.set("query", e.target.value);
+
+                                    return prev;
+                                })
+                            }
+                        />
                     </InputGroup>
                 </div>
                 <CreateBookmarkDialog />

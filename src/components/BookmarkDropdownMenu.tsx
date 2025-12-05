@@ -25,13 +25,12 @@ export default function BookmarkDropdownMenu() {
     const {
         bookmark,
         isArchived,
+        isPinned,
         setIsEditDialogOpen,
         setIsDeleteDialogOpen,
         setIsArchiveDialogOpen,
         setIsUnarchiveDialogOpen,
     } = useBookmarksContext();
-
-    const { pinned: isPinned } = bookmark;
 
     const incrementVisits = useBookmarks((s) => s.incrementVisits);
     const pinBookmark = useBookmarks((s) => s.pinBookmark);
@@ -41,7 +40,7 @@ export default function BookmarkDropdownMenu() {
         <>
             <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="icon-sm">
+                    <Button variant="outline" size="icon-sm" className="shrink-0">
                         <EllipsisVertical className="size-4" />
                     </Button>
                 </DropdownMenuTrigger>

@@ -18,6 +18,7 @@ import UnarchiveBookmarkDialog from "./UnarchiveBookmarkDialog";
 
 const BookmarkContext = createContext<null | {
     isArchived: boolean;
+    isPinned: boolean;
     isEditDialogOpen: boolean;
     setIsEditDialogOpen: Dispatch<SetStateAction<boolean>>;
     isDeleteDialogOpen: boolean;
@@ -44,9 +45,11 @@ export function useBookmarksContext() {
 export default function BookmarkCard({
     bookmark,
     isArchived = false,
+    isPinned = false,
 }: {
     bookmark: Bookmark;
     isArchived?: boolean;
+    isPinned?: boolean;
 }) {
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -57,6 +60,7 @@ export default function BookmarkCard({
         <BookmarkContext
             value={{
                 isArchived,
+                isPinned,
                 bookmark,
                 isEditDialogOpen,
                 setIsEditDialogOpen,
@@ -97,8 +101,8 @@ function CardHeader() {
     const { bookmark } = useBookmarksContext();
 
     return (
-        <div className="items-sart flex gap-3">
-            <div className="size-10 overflow-hidden rounded-md">
+        <div className="items-sart grid grid-cols-[minmax(0,auto)_minmax(0,1fr)_minmax(0,auto)] gap-3">
+            <div className="size-10 shrink-0 overflow-hidden rounded-md">
                 <img
                     src={`https://www.google.com/s2/favicons?domain=${bookmark.url}&sz=64`}
                     alt=""
@@ -106,9 +110,11 @@ function CardHeader() {
                 />
             </div>
 
-            <div className="flex flex-1 flex-col justify-between">
+            <div className="inline-flex flex-col justify-between">
                 <h2 className="text-md font-medium">{bookmark.title}</h2>
-                <p className="text-sm text-gray-500">{bookmark.url}</p>
+                <p className="line-clamp-1 text-sm text-gray-500">
+                    {bookmark.url}
+                </p>
             </div>
 
             <BookmarkDropdownMenu />
@@ -132,7 +138,7 @@ function CardBody() {
     );
 }
 function CardFooter() {
-    const { bookmark, isArchived } = useBookmarksContext();
+    const { bookmark, isArchived, isPinned } = useBookmarksContext();
 
     return (
         <div className="flex items-center justify-between">
@@ -158,7 +164,7 @@ function CardFooter() {
             <span className="text-sm">
                 {isArchived ? (
                     <Badge variant="secondary">Archived</Badge>
-                ) : bookmark.pinned ? (
+                ) : isPinned ? (
                     <Pin className="size-5" />
                 ) : null}
             </span>

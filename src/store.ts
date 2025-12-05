@@ -8,7 +8,6 @@ export interface Bookmark {
     url: string;
     description: string;
     visits: number;
-    pinned: boolean;
     tags: string[];
     createdAt: Date;
     visitedAt: Date;
@@ -28,15 +27,19 @@ function newBookmark(payload: BookmarkFormInputs): Bookmark {
         tags: transformTagsToArray(payload.tags),
         id: crypto.randomUUID(),
         visits: 0,
-        pinned: false,
         createdAt: new Date(),
         visitedAt: new Date(),
     };
 }
 
+export type SortBy = "recently_created" | "recently_visited" | "mostly_visited";
+
 export const useBookmarks = create<{
     bookmarks: Bookmark[];
+    pinnedBookmarks: Bookmark[];
     archived: Bookmark[];
+    sortBy: SortBy;
+    setSortBy: (v: SortBy) => void;
     addBookmark: (payload: BookmarkFormInputs) => void;
     editBookmark: (id: string, payload: BookmarkFormInputs) => void;
     pinBookmark: (id: string) => void;
@@ -49,6 +52,12 @@ export const useBookmarks = create<{
     immer((set) => ({
         bookmarks: [],
         archived: [],
+        pinnedBookmarks: [],
+        sortBy: "recently_created",
+        setSortBy: (s) =>
+            set((state) => {
+                state.sortBy = s;
+            }),
         addBookmark: (payload) =>
             set((state) => {
                 state.bookmarks.push(newBookmark(payload));
@@ -75,30 +84,37 @@ export const useBookmarks = create<{
                 );
 
                 if (bookmark) {
-                    bookmark.pinned = true;
+                    state.pinnedBookmarks.push(bookmark);
+                    state.bookmarks.splice(
+                        state.bookmarks.indexOf(bookmark),
+                        1,
+                    );
                 }
             }),
         unpinBookmark: (id) =>
             set((state) => {
-                const bookmark = state.bookmarks.find(
+                const bookmark = state.pinnedBookmarks.find(
                     (b: Bookmark) => b.id === id,
                 );
 
                 if (bookmark) {
-                    bookmark.pinned = false;
+                    state.bookmarks.push(bookmark);
+                    state.pinnedBookmarks.splice(
+                        state.bookmarks.indexOf(bookmark),
+                        1,
+                    );
                 }
             }),
         archiveBookmark: (id) =>
             set((state) => {
-                const index = state.bookmarks.findIndex(
-                    (b: Bookmark) => b.id === id,
-                );
+                const arrs = [state.bookmarks, state.pinnedBookmarks];
 
-                if (index != -1) {
-                    const bookmark = state.bookmarks[index];
-                    bookmark.pinned = false;
-                    state.bookmarks.splice(index, 1);
-                    state.archived.push(bookmark);
+                for (const arr of arrs) {
+                    const idx = arr.findIndex((b) => b.id === id);
+                    if (idx !== -1) {
+                        state.archived.push(arr[idx]);
+                        arr.splice(idx, 1);
+                    }
                 }
             }),
         unarchiveBookmark: (id) =>
